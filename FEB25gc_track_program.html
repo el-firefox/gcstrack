@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GC Knights Track & Field - Feb 25</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a4d2e 0%, #0d2818 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a4d2e 0%, #0d2818 100%);
+            color: #ffd700;
+            padding: 20px 16px;
+            text-align: center;
+            border-bottom: 4px solid #ffd700;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        header p {
+            font-size: 14px;
+            color: #e8e8e8;
+            font-weight: 500;
+        }
+
+        header .mascot {
+            font-size: 12px;
+            color: #ffd700;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        /* Main Content */
+        main {
+            padding: 16px;
+            background: #f8f9fa;
+        }
+
+        /* Event Card */
+        .event-card {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-left: 5px solid #1a4d2e;
+        }
+
+        .event-header {
+            padding: 14px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            background: white;
+            transition: background 0.2s ease;
+        }
+
+        .event-header:hover {
+            background: #f5f5f5;
+        }
+
+        .event-header.expanded {
+            background: #f0f7f4;
+        }
+
+        .event-number {
+            display: inline-block;
+            background: #1a4d2e;
+            color: #ffd700;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .event-title {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a4d2e;
+        }
+
+        .event-distance {
+            font-size: 12px;
+            color: #666;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .expand-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd700;
+            font-size: 20px;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .expand-icon.open {
+            transform: rotate(180deg);
+        }
+
+        /* Event Details */
+        .event-details {
+            display: none;
+            padding: 0;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+        }
+
+        .event-details.open {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Event Info Section */
+        .event-info {
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            background: white;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-item {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #1a4d2e;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a4d2e;
+        }
+
+        .info-value.no-data {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            padding: 12px 16px;
+            background: #fffbf0;
+            border-left: 3px solid #ffd700;
+            margin: 0 16px 16px;
+            border-radius: 4px;
+        }
+
+        .notes-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notes-value {
+            font-size: 13px;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        /* Students Section */
+        .students-section {
+            padding: 0 16px 16px;
+        }
+
+        .students-header {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .student-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s ease;
+        }
+
+        .student-item:hover {
+            background: #f9f9f9;
+            border-color: #1a4d2e;
+        }
+
+        .student-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1a4d2e;
+            flex: 1;
+        }
+
+        .student-grade {
+            font-size: 12px;
+            color: #999;
+            margin-right: 8px;
+        }
+
+        .heat-badge {
+            background: linear-gradient(135deg, #1a4d2e 0%, #0d2818 100%);
+            color: #ffd700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .no-students {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            background: #0d2818;
+            color: #ffd700;
+            text-align: center;
+            padding: 20px 16px;
+            margin-top: 20px;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 768px) {
+            main {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ GILBERT CHRISTIAN KNIGHTS ⚔️</h1>
+            <p>TRACK AND FIELD</p>
+            <p style="margin-top: 8px; font-size: 16px; font-weight: 600;">Wednesday, February 25</p>
+            <div class="mascot">Valley Christian High School</div>
+        </header>
+
+        <main>
+            <div id="events-container"></div>
+        </main>
+
+        <footer>
+            <p>Go Knights! 💚💛🖤</p>
+            <p style="margin-top: 8px; font-size: 11px;">Gilbert Christian High School Track & Field</p>
+        </footer>
+    </div>
+
+    <script>
+        // TRACK ORDER AND EVENT DATA
+        // Updated with actual GC Knights events from TRACK ORDER tab
+        const events = [
+            {
+                eventNumber: 1,
+                eventName: "4x800m Relay",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "10:53.67",
+                schoolRecord: "9:30.31 - Russo, Collard, Nelson, Bisceglie (2024)",
+                freshmanRecord: "",
+                notes: "Each runner completes 2 laps"
+            },
+            {
+                eventNumber: 2,
+                eventName: "4x800m Relay",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "8:54.24",
+                schoolRecord: "8:12.77 - Young, Gianiorio, Kelly, Pinkerton (2016)",
+                freshmanRecord: "",
+                notes: "Each runner completes 2 laps"
+            },
+            {
+                eventNumber: 3,
+                eventName: "100m Hurdles",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "18.50",
+                schoolRecord: "16.82 - Landyn Lovelady (2020)",
+                freshmanRecord: "",
+                notes: ""
+            },
+            {
+                eventNumber: 4,
+                eventName: "110m Hurdles",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "18.02",
+                schoolRecord: "16.67 - Joshua Rich (2024)",
+                freshmanRecord: "",
+                notes: ""
+            },
+            {
+                eventNumber: 5,
+                eventName: "100 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "13.32",
+                schoolRecord: "13.21 - Mila Russo (9th, 2024)",
+                freshmanRecord: "13.21 - Mila Russo (9th, 2024)",
+                notes: ""
+            },
+            {
+                eventNumber: 6,
+                eventName: "100 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "11.48",
+                schoolRecord: "10.77 - Miles Kruse (2019)",
+                freshmanRecord: "",
+                notes: ""
+            },
+            {
+                eventNumber: 7,
+                eventName: "1600 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "5:51.79",
+                schoolRecord: "4:59.29 - Addison Bisceglie (2025)",
+                freshmanRecord: "",
+                notes: "Each runner completes 4 laps"
+            },
+            {
+                eventNumber: 8,
+                eventName: "1600 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "4:41.83",
+                schoolRecord: "4:29.6 - Logan Pinkerton (2016)",
+                freshmanRecord: "",
+                notes: "Each runner completes 4 laps"
+            },
+            {
+                eventNumber: 9,
+                eventName: "4x100 Relay",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "52.92",
+                schoolRecord: "53.15 - Russo, Willms, Duitsman, Bisceglie (2025)",
+                freshmanRecord: "",
+                notes: "4 runners each run quarter lap"
+            },
+            {
+                eventNumber: 10,
+                eventName: "4x100 Relay",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "44.74",
+                schoolRecord: "43.45 - Juve, Ahlman, Stanbury, Barth (2025)",
+                freshmanRecord: "",
+                notes: "4 runners each run quarter lap"
+            },
+            {
+                eventNumber: 11,
+                eventName: "400 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "1:04.64",
+                schoolRecord: "58.64 - Mila Russo (2024)",
+                freshmanRecord: "",
+                notes: "Each runner completes 1 lap"
+            },
+            {
+                eventNumber: 12,
+                eventName: "400 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "52.20",
+                schoolRecord: "49.25 - Miles Kruse (2019)",
+                freshmanRecord: "",
+                notes: "Each runner completes 1 lap"
+            },
+            {
+                eventNumber: 13,
+                eventName: "300m Hurdles",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "52.34",
+                schoolRecord: "46.97 - Landyn Lovelady (2019)",
+                freshmanRecord: "",
+                notes: "3/4 of a lap (two straightaways, one curve)"
+            },
+            {
+                eventNumber: 14,
+                eventName: "300m Hurdles",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "44.29",
+                schoolRecord: "42.61 - Joshua Rich (2023)",
+                freshmanRecord: "",
+                notes: "3/4 of a lap (two straightaways, one curve)"
+            },
+            {
+                eventNumber: 15,
+                eventName: "800 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "2:33.84",
+                schoolRecord: "2:13.67 - Addison Bisceglie (2025)",
+                freshmanRecord: "",
+                notes: "Each runner completes 2 laps"
+            },
+            {
+                eventNumber: 16,
+                eventName: "800 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "2:04.48",
+                schoolRecord: "1:56.30 - Logan Pinkerton (2016)",
+                freshmanRecord: "",
+                notes: "Each runner completes 2 laps"
+            },
+            {
+                eventNumber: 17,
+                eventName: "200 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "27.95",
+                schoolRecord: "26.70 - Mila Russo (2025)",
+                freshmanRecord: "",
+                notes: "One half lap (one curve, one straightaway)"
+            },
+            {
+                eventNumber: 18,
+                eventName: "200 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "23.53",
+                schoolRecord: "22.24 - Miles Kruse (2019)",
+                freshmanRecord: "",
+                notes: "One half lap (one curve, one straightaway)"
+            },
+            {
+                eventNumber: 19,
+                eventName: "3200 Meters",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "13:08.19",
+                schoolRecord: "10:55.20 - Addison Bisceglie (2025)",
+                freshmanRecord: "",
+                notes: "Each runner completes 8 laps"
+            },
+            {
+                eventNumber: 20,
+                eventName: "3200 Meters",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "10:41.01",
+                schoolRecord: "10:31.80 - Logan Pinkerton (2014)",
+                freshmanRecord: "",
+                notes: "Each runner completes 8 laps"
+            },
+            {
+                eventNumber: 21,
+                eventName: "4x400 Relay",
+                gender: "Womens",
+                heats: 2,
+                qualTime: "4:31.86",
+                schoolRecord: "4:05.93 - Russo, Collard, Nelson, Bisceglie (2024)",
+                freshmanRecord: "",
+                notes: "4 runners each run 1 full lap"
+            },
+            {
+                eventNumber: 22,
+                eventName: "4x400 Relay",
+                gender: "Mens",
+                heats: 2,
+                qualTime: "3:37.61",
+                schoolRecord: "3:26.05 - Rich, Ahlman, Stanbury, Barth (2024)",
+                freshmanRecord: "",
+                notes: "4 runners each run 1 full lap"
+            }
+        ];
+
+        // STUDENTS DATA from Feb 25 tab
+        // Format: { eventNumber: number, gradeAndName: "Grade Name", heat: number }
+        const students = [
+            // Event 5 - 100 Meters (Womens)
+            { eventNumber: 5, gradeAndName: "9 Peyton Bloom", heat: 1 },
+            { eventNumber: 5, gradeAndName: "11 Riley Bublitz", heat: 2 },
+            { eventNumber: 5, gradeAndName: "10 Katelyn Collard", heat: 1 },
+            { eventNumber: 5, gradeAndName: "9 Alexa Enman", heat: 3 },
+            { eventNumber: 5, gradeAndName: "9 Claire Horton", heat: 1 },
+            { eventNumber: 5, gradeAndName: "9 Mackenzie Kaiser", heat: 2 },
+            { eventNumber: 5, gradeAndName: "9 Charley Marshall", heat: 5 },
+            { eventNumber: 5, gradeAndName: "9 Avianna Medellin", heat: 6 },
+            { eventNumber: 5, gradeAndName: "9 Brielle Sager", heat: 7 },
+            { eventNumber: 5, gradeAndName: "11 Madelyn Willms", heat: 2 },
+            
+            // Event 6 - 100 Meters (Mens)
+            { eventNumber: 6, gradeAndName: "9 Kayden Adkisson", heat: 1 },
+            { eventNumber: 6, gradeAndName: "11 Kai Ahlman", heat: 2 },
+            { eventNumber: 6, gradeAndName: "10 Caleb Ault", heat: 1 },
+            { eventNumber: 6, gradeAndName: "9 Jett Clayton", heat: 3 },
+            { eventNumber: 6, gradeAndName: "9 Dusty Cook", heat: 1 },
+            { eventNumber: 6, gradeAndName: "11 Owen Finkbeiner", heat: 2 },
+            { eventNumber: 6, gradeAndName: "10 Westin Hawkes", heat: 5 },
+            { eventNumber: 6, gradeAndName: "10 Nathan Ickler", heat: 6 },
+            { eventNumber: 6, gradeAndName: "12 Kamari Stanbury", heat: 7 },
+            { eventNumber: 6, gradeAndName: "9 Elijah Van Hemert", heat: 2 },
+            
+            // Event 17 - 200 Meters (Womens)
+            { eventNumber: 17, gradeAndName: "9 Peyton Bloom", heat: 2 },
+            { eventNumber: 17, gradeAndName: "11 Riley Bublitz", heat: 1 },
+            { eventNumber: 17, gradeAndName: "9 Alexa Enman", heat: 3 },
+            { eventNumber: 17, gradeAndName: "9 Claire Horton", heat: 1 },
+            { eventNumber: 17, gradeAndName: "9 Mackenzie Kaiser", heat: 2 },
+            { eventNumber: 17, gradeAndName: "9 Charley Marshall", heat: 1 },
+            { eventNumber: 17, gradeAndName: "9 Avianna Medellin", heat: 3 },
+            { eventNumber: 17, gradeAndName: "11 Madelyn Willms", heat: 1 },
+            
+            // Event 18 - 200 Meters (Mens)
+            { eventNumber: 18, gradeAndName: "9 Kayden Adkisson", heat: 2 },
+            { eventNumber: 18, gradeAndName: "11 Kai Ahlman", heat: 1 },
+            { eventNumber: 18, gradeAndName: "10 Caleb Ault", heat: 3 },
+            { eventNumber: 18, gradeAndName: "9 Jameson Blunt", heat: 1 },
+            { eventNumber: 18, gradeAndName: "9 Dusty Cook", heat: 2 },
+            { eventNumber: 18, gradeAndName: "11 Owen Finkbeiner", heat: 1 },
+            { eventNumber: 18, gradeAndName: "10 Nathan Ickler", heat: 3 },
+            { eventNumber: 18, gradeAndName: "12 Kamari Stanbury", heat: 1 },
+            { eventNumber: 18, gradeAndName: "9 Elijah Van Hemert", heat: 2 },
+            
+            // Event 11 - 400 Meters (Womens)
+            { eventNumber: 11, gradeAndName: "10 Katelyn Collard", heat: 2 },
+            { eventNumber: 11, gradeAndName: "11 Madelyn Willms", heat: 5 },
+            
+            // Event 12 - 400 Meters (Mens)
+            { eventNumber: 12, gradeAndName: "9 Kayden Adkisson", heat: 5 },
+            { eventNumber: 12, gradeAndName: "11 Kai Ahlman", heat: 6 },
+            { eventNumber: 12, gradeAndName: "11 Luke Bennett", heat: 7 },
+            { eventNumber: 12, gradeAndName: "9 William Carlson", heat: 2 },
+            { eventNumber: 12, gradeAndName: "11 Owen Finkbeiner", heat: 2 },
+            { eventNumber: 12, gradeAndName: "10 Westin Hawkes", heat: 1 },
+            { eventNumber: 12, gradeAndName: "10 Josiah Licea", heat: 3 },
+            
+            // Event 15 - 800 Meters (Womens)
+            { eventNumber: 15, gradeAndName: "11 Kodi Bell", heat: 6 },
+            { eventNumber: 15, gradeAndName: "10 Ellia Pittenturf", heat: 7 },
+            
+            // Event 16 - 800 Meters (Mens)
+            { eventNumber: 16, gradeAndName: "9 Austin Beck", heat: 1 },
+            { eventNumber: 16, gradeAndName: "11 Luke Bennett", heat: 2 },
+            { eventNumber: 16, gradeAndName: "9 William Carlson", heat: 1 },
+            { eventNumber: 16, gradeAndName: "9 Noah Chhokar", heat: 3 },
+            { eventNumber: 16, gradeAndName: "11 Turner Dawson", heat: 1 },
+            { eventNumber: 16, gradeAndName: "10 Caleb Katzorke", heat: 2 },
+            
+            // Event 7 - 1600 Meters (Womens)
+            { eventNumber: 7, gradeAndName: "11 Kodi Bell", heat: 2 },
+            { eventNumber: 7, gradeAndName: "10 Ellia Pittenturf", heat: 2 },
+            
+            // Event 8 - 1600 Meters (Mens)
+            { eventNumber: 8, gradeAndName: "9 Austin Beck", heat: 5 },
+            { eventNumber: 8, gradeAndName: "9 Noah Chhokar", heat: 6 },
+            { eventNumber: 8, gradeAndName: "11 Turner Dawson", heat: 7 },
+            { eventNumber: 8, gradeAndName: "11 Asa Jones", heat: 2 },
+            { eventNumber: 8, gradeAndName: "10 Caleb Katzorke", heat: 2 },
+            
+            // Event 20 - 3200 Meters (Mens)
+            { eventNumber: 20, gradeAndName: "9 Weston Ford", heat: 1 },
+            
+            // Event 3 - 100m Hurdles (Womens)
+            { eventNumber: 3, gradeAndName: "9 Peyton Bloom", heat: 1 },
+            { eventNumber: 3, gradeAndName: "11 Riley Bublitz", heat: 3 },
+            { eventNumber: 3, gradeAndName: "9 Alexa Enman", heat: 1 },
+            { eventNumber: 3, gradeAndName: "9 Brielle Sager", heat: 2 },
+            
+            // Event 4 - 110m Hurdles (Mens)
+            { eventNumber: 4, gradeAndName: "9 Jett Clayton", heat: 3 },
+            
+            // Event 13 - 300m Hurdles (Womens)
+            { eventNumber: 13, gradeAndName: "12 Gianna Licea", heat: 1 },
+            
+            // Event 9 - 4x100 Relay (Womens)
+            { eventNumber: 9, gradeAndName: "12 Gianna Licea, 9 Mackenzie Kaiser, 11 Madelyn Willms, 10 Katelyn Collard", heat: 1 },
+            { eventNumber: 9, gradeAndName: "9 Alexa Enman, 9 Charley Marshall, 9 Brielle Sager, 9 Avianna Medellin", heat: 2 },
+            
+            // Event 10 - 4x100 Relay (Mens)
+            { eventNumber: 10, gradeAndName: "11 Kai Ahlman, 9 Dusty Cook, 10 Nathan Ickler, 12 Kamari Stanbury", heat: 1 },
+            
+            // Event 21 - 4x400 Relay (Womens)
+            // No womens 4x400 relay data provided
+            
+            // Event 22 - 4x400 Relay (Mens)
+            { eventNumber: 22, gradeAndName: "11 Turner Dawson, 9 Weston Ford, 11 Luke Bennett, 11 Asa Jones", heat: 2 },
+            { eventNumber: 22, gradeAndName: "9 William Carlson, 9 Mckay Pacheco, 9 Noah Chhokar, 9 Austin Beck", heat: 1 }
+        ];
+
+        // Render events
+        function renderEvents() {
+            const container = document.getElementById('events-container');
+            
+            events.forEach(event => {
+                // Get students for this event, sorted by heat
+                const eventStudents = students
+                    .filter(s => s.eventNumber === event.eventNumber)
+                    .sort((a, b) => a.heat - b.heat);
+
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                
+                eventCard.innerHTML = `
+                    <div class="event-header" onclick="toggleEvent(this)">
+                        <div>
+                            <div style="display: flex; align-items: center;">
+                                <span class="event-number">${event.eventNumber}</span>
+                                <div>
+                                    <div class="event-title">${event.eventName}</div>
+                                    <div class="event-distance">${event.gender} • ${event.heats} Heat${event.heats !== 1 ? 's' : ''}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="event-details">
+                        <div class="event-info">
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <div class="info-label">Number of Heats</div>
+                                    <div class="info-value">${event.heats}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">2025 Qual Time</div>
+                                    <div class="info-value">${event.qualTime || 'N/A'}</div>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <div class="info-label">School Record</div>
+                                    <div class="info-value">${event.schoolRecord || 'N/A'}</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Freshman Record</div>
+                                    <div class="info-value">${event.freshmanRecord || 'N/A'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${event.notes ? `
+                        <div class="notes-section">
+                            <div class="notes-label">Notes</div>
+                            <div class="notes-value">${event.notes}</div>
+                        </div>
+                        ` : ''}
+                        <div class="students-section">
+                            <div class="students-header">Entered Athletes (${eventStudents.length})</div>
+                            ${eventStudents.length > 0 ? `
+                                <div class="student-list">
+                                    ${eventStudents.map(student => `
+                                        <div class="student-item">
+                                            <span class="student-name">${student.gradeAndName}</span>
+                                            <span class="heat-badge">Heat ${student.heat}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `<div class="no-students">No athletes entered</div>`}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(eventCard);
+            });
+        }
+
+        // Toggle event expansion
+        function toggleEvent(headerElement) {
+            const card = headerElement.closest('.event-card');
+            const details = card.querySelector('.event-details');
+            const icon = headerElement.querySelector('.expand-icon');
+            
+            const isOpen = details.classList.contains('open');
+            
+            // Close all other open events
+            document.querySelectorAll('.event-details.open').forEach(detail => {
+                if (detail !== details) {
+                    detail.classList.remove('open');
+                    detail.previousElementSibling.classList.remove('expanded');
+                    detail.previousElementSibling.querySelector('.expand-icon').classList.remove('open');
+                }
+            });
+            
+            // Toggle current event
+            if (isOpen) {
+                details.classList.remove('open');
+                headerElement.classList.remove('expanded');
+                icon.classList.remove('open');
+            } else {
+                details.classList.add('open');
+                headerElement.classList.add('expanded');
+                icon.classList.add('open');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', renderEvents);
+    </script>
+</body>
+</html>
